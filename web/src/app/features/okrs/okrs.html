@@ -1,0 +1,189 @@
+<header class="page-head okr-head">
+  <div>
+    <h1>OKRs</h1>
+    <p class="page-sub">{{ objectives().length }} objective{{ objectives().length === 1 ? '' : 's' }} — strategy made measurable.</p>
+  </div>
+  <div class="okr-head-actions">
+    <span class="saved-pill" role="status" aria-live="polite" [class.is-visible]="savedNote()">
+      <i class="pi pi-check" aria-hidden="true"></i> Saved
+    </span>
+    @if (canWrite()) {
+      <a class="primary-btn" [routerLink]="['/r', 'objectives', 'new']">
+        <i class="pi pi-plus" aria-hidden="true"></i> New objective
+      </a>
+    }
+  </div>
+</header>
+
+@if (error(); as err) {
+  <p class="banner banner-error" role="alert">{{ err }}</p>
+}
+
+<!-- Shared KR field grid, reused by both the create and edit forms. -->
+<ng-template #krFields>
+  <div class="kr-form-grid">
+    <div class="field kr-desc-field">
+      <label for="kr-desc">Description <span class="req" aria-hidden="true">*</span></label>
+      <input
+        id="kr-desc"
+        type="text"
+        required
+        maxlength="400"
+        placeholder="What measurable outcome moves this objective?"
+        [value]="krForm().description"
+        (input)="patchForm('description', $any($event.target).value)" />
+    </div>
+    <div class="field">
+      <label for="kr-baseline">Baseline</label>
+      <input id="kr-baseline" type="text" maxlength="120"
+        [value]="krForm().baseline" (input)="patchForm('baseline', $any($event.target).value)" />
+    </div>
+    <div class="field">
+      <label for="kr-current">Current</label>
+      <input id="kr-current" type="text" maxlength="120"
+        [value]="krForm().current" (input)="patchForm('current', $any($event.target).value)" />
+    </div>
+    <div class="field">
+      <label for="kr-target">Target</label>
+      <input id="kr-target" type="text" maxlength="120"
+        [value]="krForm().target" (input)="patchForm('target', $any($event.target).value)" />
+    </div>
+    <div class="field">
+      <label for="kr-unit">Unit</label>
+      <input id="kr-unit" type="text" maxlength="40" placeholder="%, days, count…"
+        [value]="krForm().unit" (input)="patchForm('unit', $any($event.target).value)" />
+    </div>
+    <div class="field">
+      <label for="kr-status">Status</label>
+      <select id="kr-status" (change)="patchForm('status', $any($event.target).value)">
+        @for (s of statuses; track s) {
+          <option [value]="s" [selected]="s === krForm().status">{{ statusLabels[s] }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="kr-owner">Owner</label>
+      <select id="kr-owner" [value]="krForm().ownerId" (change)="patchForm('ownerId', $any($event.target).value)">
+        <option value="">— Unassigned —</option>
+        @for (p of ownerOptions(); track p.id) {
+          <option [value]="p.id">{{ p.displayName }}</option>
+        }
+      </select>
+    </div>
+    <div class="field kr-desc-field">
+      <label for="kr-outcome">Linked outcome</label>
+      <input id="kr-outcome" type="text" maxlength="200" placeholder="Roadmap outcome this supports"
+        [value]="krForm().linkedOutcome" (input)="patchForm('linkedOutcome', $any($event.target).value)" />
+    </div>
+  </div>
+</ng-template>
+
+@if (loading()) {
+  <p class="muted">Loading OKRs…</p>
+} @else if (!objectives().length) {
+  <div class="app-empty">
+    <i class="pi pi-compass" aria-hidden="true"></i>
+    <span>No objectives yet — import the workbook or create one.</span>
+  </div>
+} @else {
+  <div class="stack">
+    @for (objective of objectives(); track objective.id) {
+      <p-card>
+        <ng-template pTemplate="header">
+          <div class="card-head">
+            <h2>{{ objective.title }}</h2>
+            <div class="card-head-right">
+              <p-tag [value]="statusLabels[objective.status]" [severity]="okrSeverity(objective.status)" />
+              @if (canWrite()) {
+                <a class="ghost-btn ghost-btn-sm" [routerLink]="['/r', 'objectives', objective.id]"
+                   aria-label="Edit objective">
+                  <i class="pi pi-pencil" aria-hidden="true"></i> Edit
+                </a>
+              }
+            </div>
+          </div>
+        </ng-template>
+
+        @if (objective.description) {
+          <p class="okr-desc">{{ objective.description }}</p>
+        }
+        <div class="okr-meta">
+          @if (objective.timeframe) { <span class="chip">{{ objective.timeframe }}</span> }
+          @if (owner(objective.ownerId)) { <span class="muted">Owner: {{ owner(objective.ownerId) }}</span> }
+        </div>
+
+        <div class="okr-overall">
+          <span class="muted">Overall progress</span>
+          <p-progressbar [value]="okrProgress(objective)" [showValue]="true" />
+        </div>
+
+        <ul class="kr-list">
+          @for (kr of objective.keyResults; track kr.id) {
+            <li class="kr-item">
+              @if (editingKrId() === kr.id) {
+                <form class="kr-editor" (submit)="submitEdit($event, kr)">
+                  <ng-container [ngTemplateOutlet]="krFields" />
+                  <div class="kr-form-actions">
+                    <button type="button" class="ghost-btn" (click)="cancelForm()">Cancel</button>
+                    <button type="submit" class="primary-btn" [disabled]="saving() || !krForm().description.trim()">
+                      {{ saving() ? 'Saving…' : 'Save changes' }}
+                    </button>
+                  </div>
+                </form>
+              } @else {
+                <div class="kr-head">
+                  <span>{{ kr.description }}</span>
+                  <div class="kr-head-right">
+                    <p-tag [value]="statusLabels[kr.status]" [severity]="okrSeverity(kr.status)" />
+                    @if (canWrite()) {
+                      <button type="button" class="icon-btn" (click)="startEdit(kr)" aria-label="Edit key result">
+                        <i class="pi pi-pencil" aria-hidden="true"></i>
+                      </button>
+                    }
+                    @if (canDelete()) {
+                      <button type="button" class="icon-btn icon-btn-danger" (click)="remove(kr)"
+                        [disabled]="busyKrId() === kr.id" aria-label="Remove key result">
+                        <i class="pi pi-trash" aria-hidden="true"></i>
+                      </button>
+                    }
+                  </div>
+                </div>
+                <div class="kr-values muted">
+                  @if (kr.baseline) { <span>Baseline: {{ kr.baseline }}</span> }
+                  @if (kr.current) { <span>Current: {{ kr.current }}</span> }
+                  @if (kr.target) { <span>Target: {{ kr.target }}</span> }
+                  @if (kr.unit) { <span>{{ kr.unit }}</span> }
+                  @if (owner(kr.ownerId)) { <span>Owner: {{ owner(kr.ownerId) }}</span> }
+                </div>
+                @if (krProgress(kr) !== null) {
+                  <p-progressbar [value]="krProgress(kr)!" [showValue]="true" />
+                }
+              }
+            </li>
+          }
+
+          <!-- Add-key-result affordance / inline create form -->
+          @if (canWrite()) {
+            <li class="kr-item kr-add">
+              @if (creatingFor() === objective.id) {
+                <form class="kr-editor" (submit)="submitCreate($event, objective.id)">
+                  <ng-container [ngTemplateOutlet]="krFields" />
+                  <div class="kr-form-actions">
+                    <button type="button" class="ghost-btn" (click)="cancelForm()">Cancel</button>
+                    <button type="submit" class="primary-btn" [disabled]="saving() || !krForm().description.trim()">
+                      {{ saving() ? 'Adding…' : 'Add key result' }}
+                    </button>
+                  </div>
+                </form>
+              } @else {
+                <button type="button" class="ghost-btn" (click)="openCreate(objective.id)">
+                  <i class="pi pi-plus" aria-hidden="true"></i> Add key result
+                </button>
+              }
+            </li>
+          }
+        </ul>
+      </p-card>
+    }
+  </div>
+}

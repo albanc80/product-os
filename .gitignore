@@ -1,0 +1,32 @@
+# .NET build output
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+
+# Test results / coverage
+[Tt]est[Rr]esults/
+*.trx
+*.coverage
+*.coverxml
+coverage/
+
+# Visual Studio / Rider / user-specific
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Local secrets / environment overrides (compose reads .env)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+
+# OS
+.DS_Store
+Thumbs.db

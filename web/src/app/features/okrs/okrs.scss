@@ -1,0 +1,154 @@
+:host {
+  display: block;
+}
+
+.okr-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.okr-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.card-head-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Small ghost link for the per-objective Edit action in the card header. */
+.ghost-btn-sm {
+  padding: 0.3rem 0.6rem;
+  font-size: 0.78rem;
+}
+
+.okr-desc {
+  margin: 0 1.25rem 0.75rem;
+}
+
+.okr-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: baseline;
+  margin: 0 1.25rem 1rem;
+}
+
+.okr-overall {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0 1.25rem 1.25rem;
+  font-size: 0.85rem;
+}
+
+.kr-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 1.25rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.kr-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--p-content-border-color);
+}
+
+.kr-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.kr-head-right {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.kr-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-size: 0.82rem;
+}
+
+/* Icon-only actions for compact KR rows. */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-border-radius-md);
+  color: var(--p-text-color);
+  background: var(--p-content-background);
+  cursor: pointer;
+  transition: background 0.15s var(--app-ease), border-color 0.15s var(--app-ease),
+    box-shadow 0.15s var(--app-ease);
+
+  &:hover:not(:disabled) {
+    background: var(--p-content-hover-background);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--app-ring);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.icon-btn-danger {
+  color: var(--p-red-500, #ef4444);
+  border-color: var(--p-red-500, #ef4444);
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--p-red-500, #ef4444) 12%, transparent);
+  }
+}
+
+/* Inline KR create / edit editor. */
+.kr-add {
+  align-items: flex-start;
+}
+
+.kr-editor {
+  width: 100%;
+}
+
+.kr-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.85rem;
+}
+
+/* Description + linked outcome span the full editor width. */
+.kr-desc-field {
+  grid-column: 1 / -1;
+}
+
+.kr-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}

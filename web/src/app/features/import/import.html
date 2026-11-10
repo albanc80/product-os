@@ -1,0 +1,94 @@
+<header class="page-head">
+  <div>
+    <h1>Import workbook</h1>
+    <p class="page-sub">Re-sync the registers from a refreshed Product OS spreadsheet.</p>
+  </div>
+</header>
+
+@if (!isAdmin()) {
+  <div class="app-empty">
+    <i class="pi pi-lock" aria-hidden="true"></i>
+    <span>Importing the workbook requires the Admin role. Switch role from the top bar to continue.</span>
+  </div>
+} @else {
+  <section class="panel">
+    <p>
+      Upload a Product OS workbook using the sample workbook format. The import is idempotent —
+      existing records are updated in place, new rows inserted, and a reconciliation
+      report is shown below. Nothing is deleted.
+    </p>
+    <div class="detail-actions">
+      <label class="primary-btn" for="wb-file">
+        <i class="pi pi-upload" aria-hidden="true"></i>
+        {{ busy() ? 'Importing…' : 'Choose workbook…' }}
+      </label>
+      <input
+        id="wb-file"
+        type="file"
+        accept=".xlsx"
+        class="sr-only"
+        [disabled]="busy()"
+        (change)="onFile($event)"
+      />
+      @if (fileName()) {
+        <span class="muted">{{ fileName() }}</span>
+      }
+    </div>
+  </section>
+
+  @if (error(); as err) {
+    <p class="banner banner-error" role="alert">{{ err }}</p>
+  }
+
+  @if (report(); as r) {
+    <p class="banner banner-success" role="status">
+      Imported {{ r.totalInserted }} new and updated {{ r.totalUpdated }} record{{ r.totalUpdated === 1 ? '' : 's' }}
+      across {{ r.registers.length }} register{{ r.registers.length === 1 ? '' : 's' }}.
+      @if (r.peopleCreated) { {{ r.peopleCreated }} new {{ r.peopleCreated === 1 ? 'person' : 'people' }} added to the roster. }
+    </p>
+
+    <p-table [value]="r.registers" styleClass="p-datatable-sm">
+      <ng-template pTemplate="header">
+        <tr>
+          <th scope="col">Sheet</th>
+          <th scope="col">Register</th>
+          <th scope="col" class="num">Inserted</th>
+          <th scope="col" class="num">Updated</th>
+          <th scope="col" class="num">Skipped</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-row>
+        <tr>
+          <td>{{ row.sheet }}</td>
+          <td>{{ row.register }}</td>
+          <td class="num">{{ row.inserted }}</td>
+          <td class="num">{{ row.updated }}</td>
+          <td class="num">{{ row.skipped }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+
+    @if (r.unresolvedOwners.length) {
+      <section class="report-section">
+        <h2>Unresolved owners <span class="chip chip-warn">{{ r.unresolvedOwners.length }}</span></h2>
+        <p class="muted">Names in the workbook that didn't match anyone on the roster — resolve on each record.</p>
+        <ul class="report-list">
+          @for (owner of r.unresolvedOwners; track owner) {
+            <li>{{ owner }}</li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (r.warnings.length) {
+      <section class="report-section">
+        <h2>Warnings <span class="chip chip-warn">{{ r.warnings.length }}</span></h2>
+        <ul class="report-list">
+          @for (warning of r.warnings; track warning) {
+            <li>{{ warning }}</li>
+          }
+        </ul>
+      </section>
+    }
+  }
+}

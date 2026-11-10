@@ -1,0 +1,85 @@
+<header class="page-head">
+  <div>
+    <h1>{{ title() }}</h1>
+    <p class="page-sub">{{ total() }} record{{ total() === 1 ? '' : 's' }}</p>
+  </div>
+  <a class="ghost-btn" [routerLink]="['/r', slug(), 'new']">
+    <i class="pi pi-plus" aria-hidden="true"></i> New record
+  </a>
+</header>
+
+@if (error(); as err) {
+  <p class="banner banner-error" role="alert">{{ err }}</p>
+}
+
+<form class="grid-search" role="search" (submit)="$event.preventDefault(); applySearch()">
+  <label class="visually-hidden" for="grid-q">Filter {{ title() }}</label>
+  <i class="pi pi-search" aria-hidden="true"></i>
+  <input
+    id="grid-q"
+    type="search"
+    placeholder="Filter…"
+    [value]="search()"
+    (input)="search.set($any($event.target).value)" />
+  @if (search()) {
+    <button type="button" class="ghost-btn" (click)="clearSearch()">Clear</button>
+  }
+</form>
+
+<p-table
+  [value]="rows()"
+  [lazy]="true"
+  (onLazyLoad)="onLazyLoad($event)"
+  [paginator]="true"
+  [rows]="pageSize"
+  [totalRecords]="total()"
+  [loading]="loading()"
+  [rowsPerPageOptions]="[25, 50, 100]"
+  [scrollable]="true"
+  scrollHeight="flex"
+  dataKey="id"
+  styleClass="p-datatable-sm p-datatable-striped">
+  <ng-template pTemplate="header">
+    <tr>
+      <th scope="col" style="min-width: 14rem">Record</th>
+      @for (col of columns(); track col.name) {
+        <th scope="col" [pSortableColumn]="lower(col.name)" style="min-width: 10rem">
+          {{ col.name }}
+          <p-sortIcon [field]="lower(col.name)" />
+        </th>
+      }
+      <th scope="col" class="num" style="min-width: 6rem">Gaps</th>
+    </tr>
+  </ng-template>
+
+  <ng-template pTemplate="body" let-row>
+    <tr>
+      <td>
+        <a class="link" [routerLink]="['/r', slug(), row.id]">{{ label(row) }}</a>
+      </td>
+      @for (col of columns(); track col.name) {
+        <td [class.gap-cell]="col.isGap && !row[lower(col.name)]">
+          {{ cell(row, col) }}
+        </td>
+      }
+      <td class="num">
+        @if (gapsFor(row) > 0) {
+          <p-tag [value]="gapsFor(row).toString()" severity="warn" />
+        } @else {
+          <span class="muted">0</span>
+        }
+      </td>
+    </tr>
+  </ng-template>
+
+  <ng-template pTemplate="emptymessage">
+    <tr>
+      <td [attr.colspan]="columns().length + 2">
+        <div class="app-empty">
+          <i class="pi pi-inbox" aria-hidden="true"></i>
+          <span>No records match.</span>
+        </div>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>

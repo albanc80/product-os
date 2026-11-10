@@ -1,0 +1,155 @@
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<header class="app-topbar">
+  <div class="topbar-left">
+    <button
+      #navToggle
+      type="button"
+      class="icon-btn nav-toggle"
+      (click)="toggleNav()"
+      [attr.aria-expanded]="navOpen()"
+      aria-controls="primary-navigation"
+      aria-label="Toggle navigation">
+      <i class="pi pi-bars" aria-hidden="true"></i>
+    </button>
+    <a class="brand" routerLink="/dashboard" aria-label="Product OS home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6.5" y="6.5" width="19" height="19" rx="4" transform="rotate(45 16 16)" fill="currentColor" />
+          <path d="M16 9.5 L22.5 16 L16 16 Z" fill="#ffffff" fill-opacity="0.30" />
+        </svg>
+      </span>
+      <span class="brand-text">Product OS</span>
+    </a>
+  </div>
+
+  <form class="topbar-search" role="search" (submit)="submitSearch($event)">
+    <label class="visually-hidden" for="global-search">Search the Product OS</label>
+    <i class="pi pi-search" aria-hidden="true"></i>
+    <input
+      id="global-search"
+      type="search"
+      placeholder="Search records"
+      [value]="searchTerm()"
+      (input)="searchTerm.set($any($event.target).value)" />
+  </form>
+
+  <div class="topbar-right">
+    @if (workspaces().length) {
+      <label class="ws-picker">
+        <span class="visually-hidden">Active workspace</span>
+        <i class="pi pi-folder" aria-hidden="true"></i>
+        <select
+          (change)="onWorkspaceChange($any($event.target).value)"
+          aria-label="Active workspace">
+          <option value="" [selected]="activeWorkspaceId() === null">All workspaces</option>
+          @for (ws of workspaces(); track ws.id) {
+            <option [value]="ws.id" [selected]="activeWorkspaceId() === ws.id">{{ ws.name }}</option>
+          }
+        </select>
+      </label>
+    }
+    <label class="role-picker">
+      <span class="visually-hidden">Acting role</span>
+      <span class="role-label" aria-hidden="true">Role</span>
+      <select
+        [value]="role()"
+        (change)="onRoleChange($any($event.target).value)"
+        aria-label="Acting role">
+        @for (r of roles; track r) {
+          <option [value]="r">{{ r }}</option>
+        }
+      </select>
+    </label>
+    <button
+      type="button"
+      class="icon-btn"
+      (click)="toggleTheme()"
+      [attr.aria-pressed]="isDark()"
+      aria-label="Toggle dark mode">
+      <i class="pi" [class.pi-moon]="!isDark()" [class.pi-sun]="isDark()" aria-hidden="true"></i>
+    </button>
+    <a
+      class="icon-btn"
+      routerLink="/settings"
+      routerLinkActive="active"
+      aria-label="Settings"
+      title="Settings">
+      <i class="pi pi-cog" aria-hidden="true"></i>
+    </a>
+    <a class="icon-btn" routerLink="/help" routerLinkActive="active" ariaCurrentWhenActive="page"
+      aria-label="User guide" title="User guide">
+      <i class="pi pi-question-circle" aria-hidden="true"></i>
+    </a>
+  </div>
+</header>
+
+<div class="app-body" [class.nav-open]="navOpen()">
+  <nav id="primary-navigation" class="app-sidebar" aria-label="Primary"
+    (keydown.escape)="closeNav(); navToggle.focus()">
+    <div class="ws-active" aria-live="polite">
+      <span class="ws-active-label">Workspace</span>
+      @if (activeWorkspace(); as ws) {
+        <span class="ws-active-body">
+          <span class="ws-active-key">{{ ws.key }}</span>
+          <span class="ws-active-name" [title]="ws.name">{{ ws.name }}</span>
+        </span>
+      } @else {
+        <span class="ws-active-body">
+          <span class="ws-active-key ws-active-key--all">ALL</span>
+          <span class="ws-active-name">All workspaces</span>
+        </span>
+      }
+    </div>
+
+    <ul class="nav-list nav-primary">
+      @for (item of primaryNav(); track item.path) {
+        <li>
+          <a
+            [routerLink]="item.path"
+            routerLinkActive="active"
+            (click)="closeNav()">
+            <i class="pi {{ item.icon }}" aria-hidden="true"></i>
+            <span>{{ item.label }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+
+    @for (group of layers(); track group.layer) {
+      <div class="nav-group">
+        <h2 class="nav-group-title">{{ group.name }}</h2>
+        <ul class="nav-list">
+          @for (reg of group.registers; track reg.slug) {
+            <li>
+              <a
+                [routerLink]="['/r', reg.slug]"
+                routerLinkActive="active"
+                (click)="closeNav()">
+                <span class="nav-dot" aria-hidden="true"></span>
+                <span>{{ reg.displayName }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+
+    @if (registryFailed()) {
+      <p class="nav-loading" role="status">Registers unavailable.</p>
+    } @else if (!loaded()) {
+      <p class="nav-loading">Loading registers…</p>
+    }
+  </nav>
+
+  <button
+    type="button"
+    class="nav-scrim"
+    (click)="closeNav()"
+    aria-label="Close navigation"
+    tabindex="-1"></button>
+
+  <main id="main-content" class="app-main" tabindex="-1">
+    <router-outlet />
+  </main>
+</div>

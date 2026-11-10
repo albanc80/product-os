@@ -1,0 +1,153 @@
+<header class="page-head">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="page-sub">
+      Track objectives, delivery, decisions, and open issues across your projects and programs.
+    </p>
+  </div>
+  <a class="ghost-btn" routerLink="/gaps">
+    <i class="pi pi-flag" aria-hidden="true"></i> Review gaps
+  </a>
+</header>
+
+@if (error(); as err) {
+  <p class="banner banner-error" role="alert">{{ err }}</p>
+  <button type="button" class="primary-btn" (click)="load()">Retry dashboard</button>
+} @else if (loading()) {
+  <p class="dashboard-loading muted" role="status">Loading dashboard…</p>
+} @else {
+
+  <section class="dashboard-summary" aria-label="Key metrics">
+    <a class="summary-item" routerLink="/gaps">
+      <span class="tile-label">Open gaps</span>
+      <span class="tile-value">{{ gapTotal() }}</span>
+      <span class="tile-foot">
+        {{ gapMissing() }} required · {{ gapMarkers() }} {{ gapMarkers() === 1 ? 'marker' : 'markers' }}
+      </span>
+    </a>
+    <a class="summary-item" routerLink="/okrs">
+      <span class="tile-label">Objectives</span>
+      <span class="tile-value">{{ okrs().length }}</span>
+      <span class="tile-foot">Strategic OKRs tracked</span>
+    </a>
+    <a class="summary-item" routerLink="/people">
+      <span class="tile-label">People</span>
+      <span class="tile-value">{{ people().length }}</span>
+      <span class="tile-foot">Roster for ownership</span>
+    </a>
+    <div class="summary-item">
+      <span class="tile-label">Registers</span>
+      <span class="tile-value">{{ registerCount() }}</span>
+      <span class="tile-foot">Across four layers</span>
+    </div>
+  </section>
+
+  <div class="grid-2 dashboard-primary">
+    <p-card>
+      <ng-template pTemplate="header">
+        <div class="card-head">
+          <h2>Components</h2>
+          @if (componentsSlug(); as slug) {
+            <a class="link" [routerLink]="['/r', slug]">Open register</a>
+          }
+        </div>
+      </ng-template>
+
+      @if (productsUnavailable()) {
+        <p class="muted" role="status">The component register is unavailable.</p>
+        <button type="button" class="ghost-btn" (click)="load()">Retry dashboard</button>
+      } @else if (products().length === 0) {
+        <p class="muted">No components yet. Use the register to track workstreams and systems.</p>
+      } @else {
+        <p-table [value]="products()" [scrollable]="true" scrollHeight="20rem" styleClass="p-datatable-sm">
+          <ng-template pTemplate="header">
+            <tr>
+              <th scope="col">Component</th>
+              <th scope="col" class="num">Open gaps</th>
+              <th scope="col"></th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-row>
+            <tr>
+              <td>{{ row.label }}</td>
+              <td class="num">
+                @if (row.gaps > 0) {
+                  <p-tag [value]="row.gaps.toString()" severity="warn" />
+                } @else {
+                  <span class="muted">0</span>
+                }
+              </td>
+              <td class="num">
+                @if (componentsSlug(); as slug) {
+                  <a class="link" [routerLink]="['/r', slug, row.id]">Details</a>
+                }
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      }
+    </p-card>
+
+    <p-card>
+      <ng-template pTemplate="header">
+        <div class="card-head">
+          <h2>Objective progress</h2>
+          <a class="link" routerLink="/okrs">All OKRs</a>
+        </div>
+      </ng-template>
+
+      @if (okrSummary().length === 0) {
+        <p class="muted">No objectives yet. Add an objective and its key results to track progress here.</p>
+      } @else {
+        <ul class="okr-list">
+          @for (o of okrSummary(); track o.id) {
+            <li>
+              <div class="okr-row">
+                <span class="okr-title">{{ o.title }}</span>
+                <p-tag [value]="o.status" [severity]="o.severity" />
+              </div>
+              <p-progressbar [value]="o.progress" [showValue]="true" />
+            </li>
+          }
+        </ul>
+      }
+    </p-card>
+  </div>
+
+  <div class="grid-2">
+    <p-card>
+      <ng-template pTemplate="header"><div class="card-head"><h2>Gaps by layer</h2></div></ng-template>
+      @if (gapsByLayer().length === 0) {
+        <p class="muted">No open gaps.</p>
+      } @else {
+        <ul class="bar-list">
+          @for (row of gapsByLayer(); track row.layer) {
+            <li>
+              <span class="bar-label">{{ row.name }}</span>
+              <p-progressbar
+                [value]="gapTotal() ? (row.count / gapTotal()) * 100 : 0"
+                [showValue]="false" />
+              <span class="bar-count">{{ row.count }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </p-card>
+
+    <p-card>
+      <ng-template pTemplate="header"><div class="card-head"><h2>Four-layer map</h2></div></ng-template>
+      <ul class="layer-map">
+        @for (group of layers(); track group.layer) {
+          <li>
+            <span class="layer-name">{{ group.name }}</span>
+            <span class="layer-tags">
+              @for (reg of group.registers; track reg.slug) {
+                <a class="chip" [routerLink]="['/r', reg.slug]">{{ reg.displayName }}</a>
+              }
+            </span>
+          </li>
+        }
+      </ul>
+    </p-card>
+  </div>
+}

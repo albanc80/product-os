@@ -1,0 +1,99 @@
+<header class="page-head">
+  <div>
+    <h1>Gaps &amp; Ownership</h1>
+    <p class="page-sub">
+      Every open item across the registers — the living successor to the workbook's
+      <code>[assign]</code> / <code>[confirm]</code> tags.
+    </p>
+  </div>
+</header>
+
+@if (error(); as err) {
+  <p class="banner banner-error" role="alert">{{ err }}</p>
+}
+
+<div class="tiles">
+  <div class="tile tile-static">
+    <span class="tile-label">Open gaps</span>
+    <span class="tile-value">{{ total() }}</span>
+  </div>
+  <div class="tile tile-static">
+    <span class="tile-label">Missing required</span>
+    <span class="tile-value">{{ missing() }}</span>
+  </div>
+  <div class="tile tile-static">
+    <span class="tile-label">Open markers</span>
+    <span class="tile-value">{{ markers() }}</span>
+  </div>
+</div>
+
+<form class="filters" role="search" (submit)="$event.preventDefault()">
+  <div class="field">
+    <label for="gap-reg">Register</label>
+    <select id="gap-reg" [value]="registerFilter()" (change)="setRegister($any($event.target).value)">
+      <option value="">All registers</option>
+      @for (reg of registers(); track reg.slug) {
+        <option [value]="reg.slug">{{ reg.name }}</option>
+      }
+    </select>
+  </div>
+  <div class="field">
+    <label for="gap-kind">Kind</label>
+    <select id="gap-kind" [value]="kindFilter()" (change)="setKind($any($event.target).value)">
+      <option value="">All kinds</option>
+      <option value="MissingRequired">Missing required</option>
+      <option value="OpenMarker">Open marker</option>
+    </select>
+  </div>
+  @if (registerFilter() || kindFilter()) {
+    <button type="button" class="ghost-btn" (click)="clear()">Clear filters</button>
+  }
+</form>
+
+@if (loading()) {
+  <p class="muted">Loading gap report…</p>
+} @else {
+  <p-table
+    [value]="filtered()"
+    [paginator]="filtered().length > 25"
+    [rows]="25"
+    [rowsPerPageOptions]="[25, 50, 100]"
+    styleClass="p-datatable-sm p-datatable-striped">
+    <ng-template pTemplate="header">
+      <tr>
+        <th scope="col">Register</th>
+        <th scope="col">Record</th>
+        <th scope="col">Field</th>
+        <th scope="col">Kind</th>
+        <th scope="col">Detail</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-gap>
+      <tr>
+        <td>{{ gap.registerName }}</td>
+        <td>
+          <a class="link" [routerLink]="['/r', gap.registerSlug, gap.entityId]">
+            {{ gap.entityLabel }}
+          </a>
+        </td>
+        <td>{{ gap.field }}</td>
+        <td>
+          <p-tag
+            [value]="gap.kind === 'MissingRequired' ? 'Missing' : 'Marker'"
+            [severity]="gap.kind === 'MissingRequired' ? 'danger' : 'warn'" />
+        </td>
+        <td>{{ detail(gap) }}</td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="5">
+          <div class="app-empty">
+            <i class="pi pi-check-circle" aria-hidden="true"></i>
+            <span>No gaps here — everything's assigned.</span>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+}

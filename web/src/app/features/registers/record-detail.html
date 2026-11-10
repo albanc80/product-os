@@ -1,0 +1,213 @@
+<header class="page-head">
+  <div>
+    <a class="link" [routerLink]="['/r', slug()]">
+      <i class="pi pi-arrow-left" aria-hidden="true"></i>
+      {{ descriptor()?.displayName ?? slug() }}
+    </a>
+    <h1>{{ title() }}</h1>
+  </div>
+  @if (!editing() && !isNew() && record()) {
+    <div class="detail-actions">
+      @if (canWrite()) {
+        <button type="button" class="ghost-btn" (click)="startEdit()">
+          <i class="pi pi-pencil" aria-hidden="true"></i> Edit
+        </button>
+      }
+      @if (canDelete()) {
+        <button type="button" class="ghost-btn ghost-btn-danger" (click)="remove()">
+          <i class="pi pi-trash" aria-hidden="true"></i> Delete
+        </button>
+      }
+    </div>
+  }
+</header>
+
+@if (saved()) {
+  <p class="banner banner-success" role="status">Saved.</p>
+}
+@if (error(); as err) {
+  <p class="banner banner-error" role="alert">{{ err }}</p>
+}
+
+@if (loading()) {
+  <p class="muted">Loading…</p>
+} @else {
+  <!-- ============ EDIT / CREATE FORM ============ -->
+  @if (editing()) {
+    <form class="form-grid" (submit)="$event.preventDefault(); save()">
+      @for (field of fields(); track field.name) {
+        <div class="field" [class.field-bool]="kind(field) === 'bool'" [class.has-error]="errorsFor(field).length">
+          <label [for]="'f-' + key(field)">
+            {{ field.name }}
+            @if (field.isRequired) { <span class="req" aria-hidden="true">*</span> }
+            @if (field.gapHint) { <span class="hint"> — {{ field.gapHint }}</span> }
+          </label>
+
+          @switch (kind(field)) {
+            @case ('bool') {
+              <input
+                type="checkbox"
+                [id]="'f-' + key(field)"
+                [checked]="$any(formValue(field))"
+                (change)="setValue(field, $any($event.target).checked)" />
+            }
+            @case ('enum') {
+              <select
+                [id]="'f-' + key(field)"
+                [value]="formValue(field)"
+                (change)="setValue(field, $any($event.target).value)">
+                <option value="">—</option>
+                @for (opt of field.enumValues; track opt) {
+                  <option [value]="opt">{{ opt }}</option>
+                }
+              </select>
+            }
+            @case ('owner') {
+              <select
+                [id]="'f-' + key(field)"
+                [value]="formValue(field)"
+                (change)="setValue(field, $any($event.target).value)">
+                <option value="">—</option>
+                @for (person of people(); track person.id) {
+                  <option [value]="person.id">{{ person.displayName }}</option>
+                }
+              </select>
+            }
+            @case ('number') {
+              <input
+                type="number"
+                [id]="'f-' + key(field)"
+                [value]="formValue(field)"
+                (input)="setValue(field, $any($event.target).value)" />
+            }
+            @case ('date') {
+              <input
+                type="date"
+                [id]="'f-' + key(field)"
+                [value]="formValue(field)"
+                (input)="setValue(field, $any($event.target).value)" />
+            }
+            @case ('textarea') {
+              <textarea
+                [id]="'f-' + key(field)"
+                [value]="formValue(field)"
+                (input)="setValue(field, $any($event.target).value)"></textarea>
+            }
+            @default {
+              <input
+                type="text"
+                [id]="'f-' + key(field)"
+                [value]="formValue(field)"
+                (input)="setValue(field, $any($event.target).value)" />
+            }
+          }
+
+          @if (errorsFor(field).length) {
+            <ul class="field-error">
+              @for (msg of errorsFor(field); track msg) {
+                <li>{{ msg }}</li>
+              }
+            </ul>
+          }
+        </div>
+      }
+
+      <div class="form-actions">
+        <button type="submit" class="primary-btn" [disabled]="saving()">
+          {{ saving() ? 'Saving…' : (isNew() ? 'Create' : 'Save changes') }}
+        </button>
+        <button type="button" class="ghost-btn" (click)="cancelEdit()" [disabled]="saving()">
+          Cancel
+        </button>
+      </div>
+    </form>
+  } @else if (record(); as rec) {
+    <!-- ============ READ-ONLY VIEW ============ -->
+    <div class="grid-2">
+      <p-card>
+        <ng-template pTemplate="header">
+          <div class="card-head"><h2>Details</h2></div>
+        </ng-template>
+        <dl class="detail-grid">
+          @for (field of fields(); track field.name) {
+            <dt>{{ field.name }}</dt>
+            <dd [class.muted]="view(field) === '—' || view(field) === ''">
+              @if (linkHref(field); as href) {
+                <a class="link" [href]="href" target="_blank" rel="noopener noreferrer">
+                  {{ view(field) }}
+                </a>
+                <i class="pi pi-external-link link-ext" aria-hidden="true"></i>
+              } @else {
+                {{ view(field) || '—' }}
+                @if (field.isRequired && (view(field) === '—' || view(field) === '')) {
+                  <span class="chip chip-warn">gap</span>
+                }
+              }
+            </dd>
+          }
+        </dl>
+      </p-card>
+
+      <div class="stack">
+        <p-card>
+          <ng-template pTemplate="header">
+            <div class="card-head"><h2>Related</h2></div>
+          </ng-template>
+          @if (related().length) {
+            <ul class="related-list">
+              @for (rel of related(); track rel.id + rel.linkType) {
+                <li class="related-item">
+                  <span class="chip">{{ rel.linkType }}</span>
+                  @if (rel.slug) {
+                    <a class="link" [routerLink]="['/r', rel.slug, rel.id]">
+                      {{ rel.type }} · {{ rel.id.slice(0, 8) }}
+                    </a>
+                  } @else {
+                    <span>{{ rel.type }} · {{ rel.id.slice(0, 8) }}</span>
+                  }
+                  @if (rel.note) { <span class="muted">{{ rel.note }}</span> }
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="muted">No linked records yet.</p>
+          }
+        </p-card>
+
+        <p-card>
+          <ng-template pTemplate="header">
+            <div class="card-head"><h2>History</h2></div>
+          </ng-template>
+          @if (history().length) {
+            <ul class="history-list">
+              @for (event of history(); track event.id) {
+                <li class="history-item">
+                  <div class="history-meta">
+                    <span class="chip">{{ event.action }}</span>
+                    <span>{{ display(event.changedAt) }}</span>
+                    @if (event.changedBy) { <span>· {{ event.changedBy }}</span> }
+                  </div>
+                  @for (change of event.changes; track change.field) {
+                    <div class="change-line">
+                      <strong>{{ change.field }}:</strong>
+                      <span class="from">{{ display(change.from) }}</span>
+                      →
+                      <span>{{ display(change.to) }}</span>
+                    </div>
+                  }
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="muted">No changes recorded yet.</p>
+          }
+        </p-card>
+      </div>
+    </div>
+  } @else {
+    <div class="app-empty">
+      <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+      <span>Record not found.</span>
+    </div>
+  }
+}

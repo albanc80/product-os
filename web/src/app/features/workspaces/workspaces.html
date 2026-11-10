@@ -1,0 +1,250 @@
+<header class="page-head ws-head">
+  <div>
+    <h1>Workspaces</h1>
+    <p class="page-sub">
+      Each workspace is a self-contained product — its registers, gaps, OKRs and records are kept
+      separate. Switch between them from here or the top bar to manage several products from one place.
+    </p>
+  </div>
+  <div class="ws-head-actions">
+    <span class="saved-pill" role="status" aria-live="polite" [class.is-visible]="savedNote()">
+      <i class="pi pi-check" aria-hidden="true"></i> Saved
+    </span>
+    @if (canWrite()) {
+      <button type="button" class="primary-btn" (click)="openCreate()" [disabled]="creating()">
+        <i class="pi pi-plus" aria-hidden="true"></i> New workspace
+      </button>
+    }
+  </div>
+</header>
+
+@if (error(); as msg) {
+  <p class="banner banner-error" role="alert">{{ msg }}</p>
+}
+
+<p class="ws-scope muted" role="status">
+  @if (activeId()) {
+    Currently scoped to one workspace.
+    <button type="button" class="linkish" (click)="viewAll()">View all workspaces</button>
+  } @else {
+    Showing data across <strong>all workspaces</strong>. Switch to one to focus.
+  }
+</p>
+
+<!-- ============ CREATE ============ -->
+@if (creating()) {
+  <section class="panel ws-form-panel" aria-label="Create workspace">
+    <h2>New workspace</h2>
+    <form (submit)="submitCreate($event)">
+      <div class="ws-form-grid">
+        <div class="field">
+          <label for="new-name">Name <span class="req" aria-hidden="true">*</span></label>
+          <input
+            id="new-name"
+            type="text"
+            required
+            maxlength="120"
+            placeholder="e.g. Customer Portal"
+            [value]="createForm().name"
+            (input)="patchCreate('name', $any($event.target).value)" />
+        </div>
+        <div class="field">
+          <label for="new-key">Short key <span class="hint">optional</span></label>
+          <input
+            id="new-key"
+            type="text"
+            maxlength="16"
+            placeholder="e.g. PORTAL"
+            [value]="createForm().key"
+            (input)="patchCreate('key', $any($event.target).value)" />
+        </div>
+        <div class="field ws-field-color">
+          <label for="new-color">Accent</label>
+          <input
+            id="new-color"
+            type="color"
+            [value]="createForm().color"
+            (input)="patchCreate('color', $any($event.target).value)" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="new-desc">Description <span class="hint">optional</span></label>
+        <textarea
+          id="new-desc"
+          rows="2"
+          maxlength="500"
+          placeholder="What product does this workspace track?"
+          [value]="createForm().description"
+          (input)="patchCreate('description', $any($event.target).value)"></textarea>
+      </div>
+      <div class="ws-form-actions">
+        <button type="button" class="ghost-btn" (click)="cancelCreate()">Cancel</button>
+        <button type="submit" class="primary-btn" [disabled]="saving() || !createForm().name.trim()">
+          {{ saving() ? 'Creating…' : 'Create workspace' }}
+        </button>
+      </div>
+    </form>
+  </section>
+}
+
+<!-- ============ ACTIVE LIST ============ -->
+@if (loading()) {
+  <p class="muted ws-loading">Loading workspaces…</p>
+} @else {
+  @if (!active().length) {
+    <section class="panel ws-empty">
+      <i class="pi pi-folder-open" aria-hidden="true"></i>
+      <p>No workspaces yet.</p>
+      @if (canWrite()) {
+        <button type="button" class="primary-btn" (click)="openCreate()">
+          <i class="pi pi-plus" aria-hidden="true"></i> Create your first workspace
+        </button>
+      }
+    </section>
+  } @else {
+    <ul class="ws-list" role="list">
+      @for (ws of active(); track ws.id) {
+        <li class="panel ws-card" [class.is-active]="isActive(ws)">
+          @if (editingId() === ws.id) {
+            <!-- Inline edit -->
+            <form class="ws-edit" (submit)="submitEdit($event, ws)">
+              <div class="ws-form-grid">
+                <div class="field">
+                  <label [attr.for]="'edit-name-' + ws.id">Name <span class="req" aria-hidden="true">*</span></label>
+                  <input
+                    [id]="'edit-name-' + ws.id"
+                    type="text"
+                    required
+                    maxlength="120"
+                    [value]="editForm().name"
+                    (input)="patchEdit('name', $any($event.target).value)" />
+                </div>
+                <div class="field">
+                  <label [attr.for]="'edit-key-' + ws.id">Short key</label>
+                  <input
+                    [id]="'edit-key-' + ws.id"
+                    type="text"
+                    maxlength="16"
+                    [value]="editForm().key"
+                    (input)="patchEdit('key', $any($event.target).value)" />
+                </div>
+                <div class="field ws-field-color">
+                  <label [attr.for]="'edit-color-' + ws.id">Accent</label>
+                  <input
+                    [id]="'edit-color-' + ws.id"
+                    type="color"
+                    [value]="editForm().color"
+                    (input)="patchEdit('color', $any($event.target).value)" />
+                </div>
+              </div>
+              <div class="field">
+                <label [attr.for]="'edit-desc-' + ws.id">Description</label>
+                <textarea
+                  [id]="'edit-desc-' + ws.id"
+                  rows="2"
+                  maxlength="500"
+                  [value]="editForm().description"
+                  (input)="patchEdit('description', $any($event.target).value)"></textarea>
+              </div>
+              <div class="ws-form-actions">
+                <button type="button" class="ghost-btn" (click)="cancelEdit()">Cancel</button>
+                <button type="submit" class="primary-btn" [disabled]="saving() || !editForm().name.trim()">
+                  {{ saving() ? 'Saving…' : 'Save changes' }}
+                </button>
+              </div>
+            </form>
+          } @else {
+            <div class="ws-card-main">
+              <span
+                class="ws-dot"
+                aria-hidden="true"
+                [style.background]="ws.color || 'var(--p-primary-color)'"></span>
+              <div class="ws-card-body">
+                <div class="ws-card-title">
+                  <h2>{{ ws.name }}</h2>
+                  @if (ws.key) { <span class="chip ws-key">{{ ws.key }}</span> }
+                  @if (isActive(ws)) { <span class="chip ws-active-chip">Active</span> }
+                </div>
+                @if (ws.description) {
+                  <p class="ws-desc">{{ ws.description }}</p>
+                }
+                <p class="ws-meta muted">
+                  @if (ws.ownerName) { Owner {{ ws.ownerName }} · }
+                  Created {{ ws.createdAt | date: 'mediumDate' }}
+                </p>
+              </div>
+            </div>
+            <div class="ws-card-actions">
+              @if (isActive(ws)) {
+                <span class="ws-current">Current</span>
+              } @else {
+                <button type="button" class="ghost-btn" (click)="switchTo(ws)">
+                  <i class="pi pi-arrow-right" aria-hidden="true"></i> Switch to
+                </button>
+              }
+              @if (canWrite()) {
+                <button type="button" class="ghost-btn" (click)="startEdit(ws)" aria-label="Edit workspace">
+                  <i class="pi pi-pencil" aria-hidden="true"></i> Edit
+                </button>
+                <button
+                  type="button"
+                  class="ghost-btn ghost-btn-danger"
+                  (click)="remove(ws)"
+                  [disabled]="busyId() === ws.id"
+                  aria-label="Delete workspace">
+                  <i class="pi pi-trash" aria-hidden="true"></i> Delete
+                </button>
+              }
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+
+  <!-- ============ DELETED / RESTORE ============ -->
+  @if (hasDeleted()) {
+    <section class="panel ws-deleted" aria-labelledby="ws-deleted-h">
+      <h2 id="ws-deleted-h">Recently deleted</h2>
+      <p class="muted">
+        Restorable within 30 days of deletion, after which they are permanently purged.
+      </p>
+      <ul class="ws-list ws-list-deleted" role="list">
+        @for (ws of deleted(); track ws.id) {
+          <li class="ws-deleted-row">
+            <div class="ws-card-body">
+              <div class="ws-card-title">
+                <h3>{{ ws.name }}</h3>
+                @if (ws.key) { <span class="chip ws-key">{{ ws.key }}</span> }
+                @if (ws.daysUntilPurge != null) {
+                  <span class="chip chip-warn">{{ ws.daysUntilPurge }}d left to restore</span>
+                }
+              </div>
+              <p class="ws-meta muted">Deleted {{ ws.deletedAt | date: 'mediumDate' }}</p>
+            </div>
+            <div class="ws-card-actions">
+              @if (canWrite()) {
+                <button
+                  type="button"
+                  class="ghost-btn"
+                  (click)="restore(ws)"
+                  [disabled]="busyId() === ws.id">
+                  <i class="pi pi-replay" aria-hidden="true"></i> Restore
+                </button>
+              }
+              @if (isAdmin()) {
+                <button
+                  type="button"
+                  class="ghost-btn ghost-btn-danger"
+                  (click)="purge(ws)"
+                  [disabled]="busyId() === ws.id">
+                  <i class="pi pi-times-circle" aria-hidden="true"></i> Purge now
+                </button>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+}

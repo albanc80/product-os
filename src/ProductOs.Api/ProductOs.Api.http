@@ -1,0 +1,8 @@
+@ProductOs.Api_HostAddress = http://127.0.0.1:8088
+
+GET {{ProductOs.Api_HostAddress}}/api/registers
+Accept: application/json
+X-Dev-User: dev@productos.local
+X-Dev-Roles: Viewer
+
+###

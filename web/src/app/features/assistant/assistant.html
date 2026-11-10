@@ -1,0 +1,195 @@
+<header class="page-head">
+  <div>
+    <h1>Insights</h1>
+    <p class="page-sub">
+      Grounded, human-in-the-loop help over your Product OS — ask questions of the corpus,
+      or run an offline consistency check against your own principles. Everything here is
+      advisory and read-only.
+    </p>
+  </div>
+</header>
+
+@if (status(); as s) {
+  @if (!s.configured) {
+    <p class="banner banner-warn" role="status">
+      <strong>AI answers are offline.</strong> {{ s.message }}
+      The consistency check below still works — it uses deterministic rules, no model required.
+    </p>
+  } @else {
+    <p class="banner banner-info" role="status">
+      Configured provider <strong>{{ s.provider }}</strong>@if (s.model) { · {{ s.model }} }.
+      Asking a question sends your question and selected record excerpts to this provider.
+    </p>
+  }
+}
+
+<div class="tabs" role="tablist" aria-label="Insights modes">
+  <button
+    type="button"
+    role="tab"
+    class="tab-btn"
+    [class.active]="tab() === 'ask'"
+    [attr.aria-selected]="tab() === 'ask'"
+    (click)="selectTab('ask')">
+    Ask the Product OS
+  </button>
+  <button
+    type="button"
+    role="tab"
+    class="tab-btn"
+    [class.active]="tab() === 'lint'"
+    [attr.aria-selected]="tab() === 'lint'"
+    (click)="selectTab('lint')">
+    Consistency check
+  </button>
+</div>
+
+@if (tab() === 'ask') {
+  <!-- ============ ASK TAB ============ -->
+  <section class="panel" role="tabpanel" aria-label="Ask the Product OS">
+    @if (!aiEnabled()) {
+      <p class="banner banner-info" role="status">
+        AI answers are turned off. <a routerLink="/settings">Enable them in Settings</a> to ask the
+        Product OS. The Consistency check still works offline.
+      </p>
+    }
+    <form class="ask-form" (submit)="$event.preventDefault(); ask()">
+      <label for="ask-q">Ask a question grounded in your principles, ADRs and registers</label>
+      <textarea
+        maxlength="4000"
+        id="ask-q"
+        rows="3"
+        placeholder="e.g. Which components have no backup owner, and why does that matter?"
+        [value]="question()"
+        (input)="question.set($any($event.target).value)"
+        [disabled]="asking()"></textarea>
+      <div class="form-actions">
+        <button type="submit" class="primary-btn" [disabled]="asking() || !question().trim()">
+          {{ asking() ? 'Thinking…' : 'Ask' }}
+        </button>
+      </div>
+    </form>
+
+    @if (askError(); as err) {
+      <p class="banner banner-error" role="alert">{{ err }}</p>
+    }
+
+    @if (answer(); as a) {
+      <article class="answer" aria-live="polite">
+        <p class="answer-body">{{ a.answer }}</p>
+        @if (!a.grounded) {
+          <p class="muted answer-note">
+            <i class="pi pi-info-circle" aria-hidden="true"></i>
+            This response is not grounded in the corpus — treat it as informational only.
+          </p>
+        }
+        @if (a.citations.length) {
+          <h3 class="answer-sources-title">Sources</h3>
+          <ul class="answer-sources">
+            @for (c of a.citations; track c.reference) {
+              <li>
+                <span class="chip">{{ c.kind }}</span>
+                <span>{{ c.label }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </article>
+    }
+  </section>
+}
+
+@if (tab() === 'lint') {
+  <!-- ============ CONSISTENCY TAB ============ -->
+  <section class="panel" role="tabpanel" aria-label="Consistency check">
+    @if (lintError(); as err) {
+      <p class="banner banner-error" role="alert">{{ err }}</p>
+    }
+
+    <div class="tiles">
+      <div class="tile tile-static">
+        <span class="tile-label">Findings</span>
+        <span class="tile-value">{{ findings().length }}</span>
+      </div>
+      <div class="tile tile-static">
+        <span class="tile-label">Errors</span>
+        <span class="tile-value">{{ errors() }}</span>
+      </div>
+      <div class="tile tile-static">
+        <span class="tile-label">Warnings</span>
+        <span class="tile-value">{{ warnings() }}</span>
+      </div>
+    </div>
+
+    <form class="filters" role="search" (submit)="$event.preventDefault()">
+      <div class="field">
+        <label for="lint-sev">Severity</label>
+        <select id="lint-sev" [value]="severityFilter()" (change)="setSeverity($any($event.target).value)">
+          <option value="">All severities</option>
+          <option value="Error">Error</option>
+          <option value="Warning">Warning</option>
+          <option value="Info">Info</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="lint-reg">Register</label>
+        <select id="lint-reg" [value]="registerFilter()" (change)="setRegister($any($event.target).value)">
+          <option value="">All registers</option>
+          @for (reg of registers(); track reg.slug) {
+            <option [value]="reg.slug">{{ reg.name }}</option>
+          }
+        </select>
+      </div>
+      @if (severityFilter() || registerFilter()) {
+        <button type="button" class="ghost-btn" (click)="clear()">Clear filters</button>
+      }
+      <button type="button" class="ghost-btn" (click)="loadLint()" [disabled]="lintLoading()">
+        {{ lintLoading() ? 'Checking…' : 'Re-run' }}
+      </button>
+    </form>
+
+    @if (lintLoading()) {
+      <p class="muted">Running consistency check…</p>
+    } @else {
+      <p-table
+        [value]="filtered()"
+        [paginator]="filtered().length > 25"
+        [rows]="25"
+        [rowsPerPageOptions]="[25, 50, 100]"
+        styleClass="p-datatable-sm p-datatable-striped">
+        <ng-template pTemplate="header">
+          <tr>
+            <th scope="col">Severity</th>
+            <th scope="col">Register</th>
+            <th scope="col">Record</th>
+            <th scope="col">Finding</th>
+            <th scope="col">Suggested fix</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-f>
+          <tr>
+            <td><p-tag [value]="f.severity" [severity]="severityTag(f.severity)" /></td>
+            <td>{{ f.registerName }}</td>
+            <td>
+              <a class="link" [routerLink]="['/r', f.registerSlug, f.entityId]">
+                {{ f.entityLabel }}
+              </a>
+            </td>
+            <td>{{ f.message }}</td>
+            <td class="muted">{{ f.hint || '—' }}</td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="5">
+              <div class="app-empty">
+                <i class="pi pi-check-circle" aria-hidden="true"></i>
+                <span>No inconsistencies found — the registers honour your principles.</span>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    }
+  </section>
+}

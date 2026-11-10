@@ -1,0 +1,346 @@
+<header class="page-head settings-head">
+  <div>
+    <h1>Settings</h1>
+    <p class="page-sub">
+      Configure the AI assistant behind Insights, your profile, and how the interface looks.
+      Changes save to this browser as you make them.
+    </p>
+  </div>
+  <span
+    class="saved-pill"
+    role="status"
+    aria-live="polite"
+    [class.is-visible]="savedNote()">
+    <i class="pi pi-check" aria-hidden="true"></i> Saved
+  </span>
+</header>
+
+<div class="settings-grid">
+  <!-- ============ INSIGHTS (AI AGENT) ============ -->
+  <section class="panel settings-panel" aria-labelledby="set-ai">
+    <div class="settings-panel-head">
+      <span class="settings-icon" aria-hidden="true"><i class="pi pi-sparkles"></i></span>
+      <div>
+        <h2 id="set-ai">Insights AI agent</h2>
+        <p class="muted">Tune the grounded assistant on the Insights screen.</p>
+      </div>
+    </div>
+
+    @if (status(); as s) {
+      @if (s.configured) {
+        <p class="banner banner-info" role="status">
+          Connected to <strong>{{ s.provider }}</strong>@if (s.model) { · {{ s.model }} }.
+          The model endpoint and key are managed on the server.
+        </p>
+      } @else {
+        <p class="banner banner-warn" role="status">
+          <strong>Running in offline mode.</strong> {{ s.message }}
+          Set the server's <code>Assistant</code> configuration to enable grounded answers — the
+          preferences below apply once a model is connected.
+        </p>
+      }
+    }
+
+    <div class="field field-bool">
+      <input
+        id="ai-enabled"
+        type="checkbox"
+        [checked]="aiEnabled()"
+        (change)="setAiEnabled($any($event.target).checked)" />
+      <label for="ai-enabled">
+        Enable AI answers in Insights
+        <span class="hint">The offline consistency check always runs.</span>
+      </label>
+    </div>
+
+    <div class="field" [class.is-disabled]="!aiEnabled()">
+      <label for="ai-temp">
+        Answer style
+        <span class="hint">{{ temperatureLabel() }} · {{ temperature().toFixed(1) }}</span>
+      </label>
+      <input
+        id="ai-temp"
+        class="range"
+        type="range"
+        min="0"
+        max="1"
+        step="0.1"
+        [value]="temperature()"
+        (input)="setTemperature($any($event.target).value)"
+        [disabled]="!aiEnabled()"
+        aria-describedby="ai-temp-scale" />
+      <div id="ai-temp-scale" class="range-scale" aria-hidden="true">
+        <span>Precise</span>
+        <span>Creative</span>
+      </div>
+    </div>
+
+    <div class="field" [class.is-disabled]="!aiEnabled()">
+      <label for="ai-length">Response length</label>
+      <select
+        id="ai-length"
+        [value]="responseLength()"
+        (change)="setResponseLength($any($event.target).value)"
+        [disabled]="!aiEnabled()">
+        @for (l of lengths; track l.value) {
+          <option [value]="l.value">{{ l.label }}</option>
+        }
+      </select>
+      <p class="field-hint muted">{{ lengthHint() }}</p>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="ghost-btn" (click)="resetInsights()">Reset to defaults</button>
+    </div>
+  </section>
+
+  <!-- ============ PROFILE ============ -->
+  <section class="panel settings-panel" aria-labelledby="set-profile">
+    <div class="settings-panel-head">
+      <span class="settings-icon" aria-hidden="true"><i class="pi pi-user"></i></span>
+      <div>
+        <h2 id="set-profile">Profile</h2>
+        <p class="muted">Your identity for authoring and audit while running locally.</p>
+      </div>
+    </div>
+
+    <form class="settings-form" (submit)="$event.preventDefault(); saveName()">
+      <div class="field">
+        <label for="pf-name">Display name</label>
+        <input
+          id="pf-name"
+          type="text"
+          autocomplete="name"
+          placeholder="you@productos.local"
+          [value]="displayName()"
+          (input)="displayName.set($any($event.target).value)" />
+        <p class="field-hint muted">Shown as the author on records you create or edit.</p>
+      </div>
+      <div class="form-actions">
+        <button
+          type="submit"
+          class="primary-btn"
+          [disabled]="!displayName().trim() || displayName().trim() === identityInfo().user">
+          Save name
+        </button>
+      </div>
+    </form>
+
+    <div class="field">
+      <label for="pf-role">Acting role</label>
+      <select id="pf-role" [value]="role()" (change)="setRole($any($event.target).value)">
+        @for (r of roles; track r) {
+          <option [value]="r">{{ r }}</option>
+        }
+      </select>
+      <p class="field-hint muted">
+        Controls what you can edit or delete, and mirrors the role picker in the top bar. In
+        production this is set by your Entra/Okta sign-in.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ APPEARANCE ============ -->
+  <section class="panel settings-panel" aria-labelledby="set-appearance">
+    <div class="settings-panel-head">
+      <span class="settings-icon" aria-hidden="true"><i class="pi pi-palette"></i></span>
+      <div>
+        <h2 id="set-appearance">Appearance</h2>
+        <p class="muted">Choose a theme. “System” follows your operating system.</p>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="field-legend" id="theme-legend">Theme</span>
+      <div class="segmented" role="radiogroup" aria-labelledby="theme-legend">
+        @for (t of themes; track t.value) {
+          <button
+            type="button"
+            class="segmented-btn"
+            role="radio"
+            [attr.aria-checked]="themeMode() === t.value"
+            [class.active]="themeMode() === t.value"
+            (click)="setTheme(t.value)">
+            <i class="pi {{ t.icon }}" aria-hidden="true"></i>
+            <span>{{ t.label }}</span>
+          </button>
+        }
+      </div>
+    </div>
+  </section>
+
+  @if (isAdmin()) {
+    <section class="panel settings-panel settings-panel-wide" id="assistant-connection" aria-labelledby="set-conn">
+      <div class="settings-panel-head">
+        <span class="settings-icon" aria-hidden="true"><i class="pi pi-server"></i></span>
+        <div>
+          <h2 id="set-conn">Assistant connection</h2>
+          <p class="muted">Choose the model that powers Insights. <a routerLink="/help" fragment="ai-connections">Provider setup guide</a></p>
+        </div>
+      </div>
+
+      <p class="banner banner-info" role="note">
+        A connection test sends a short sample prompt. Insights sends your question and selected
+        workspace records to the active provider. Saved API keys stay in the private local settings
+        file on this machine and are stored in plaintext.
+      </p>
+
+      @if (cfgError(); as err) {
+        <p class="banner banner-error" role="alert">{{ err }}</p>
+      }
+
+      @if (cfgLoading()) {
+        <p role="status" class="muted">Loading connection settings…</p>
+      } @else if (config(); as connection) {
+        @if (connection.managedExternally) {
+          <p class="banner banner-info">This connection is managed by the API's server configuration.</p>
+        }
+        <form class="settings-form" (submit)="$event.preventDefault(); saveConfig()" (input)="clearConnectionFeedback()">
+          <div class="field">
+            <label for="cfg-provider">Model provider</label>
+            <select id="cfg-provider"
+              (change)="setCfgProvider($any($event.target).value)"
+              [disabled]="cfgBusy() || connection.managedExternally">
+              @for (option of connection.providers; track option.id) {
+                <option [value]="option.id" [selected]="option.id === cfgProvider()">{{ option.label }}</option>
+              }
+            </select>
+          </div>
+
+          @if (provider(); as selected) {
+            @if (selected.id !== 'none') {
+              @if (selected.editableEndpoint) {
+                <div class="field">
+                  <label for="cfg-endpoint">API base URL</label>
+                  <input id="cfg-endpoint" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+                    [placeholder]="selected.defaultEndpoint ?? 'https://provider.example/v1'"
+                    [value]="cfgEndpoint()" (input)="cfgEndpoint.set($any($event.target).value); resetCatalog()"
+                    [disabled]="cfgBusy() || connection.managedExternally" />
+                  <p class="field-hint muted">
+                    @if (selected.id === 'ollama' || selected.id === 'lm-studio') {
+                      Use the default for a model server running on this computer. See Help for Docker networking.
+                    } @else if (selected.id === 'azure-openai') {
+                      Enter your Azure OpenAI or AI Foundry resource URL.
+                    } @else {
+                      Enter a public HTTPS base URL that supports OpenAI Chat Completions.
+                    }
+                  </p>
+                </div>
+              } @else if (selected.defaultEndpoint) {
+                <p class="field-hint muted">Requests go to <code>{{ selected.defaultEndpoint }}</code>.</p>
+              }
+
+              <div class="field">
+                <label for="cfg-key">API key{{ selected.keyMode === 'required' ? ' (required)' : ' (optional)' }}</label>
+                <input id="cfg-key" type="password" maxlength="4096" autocomplete="off" spellcheck="false"
+                  [placeholder]="cfgSavedKey() ? 'Saved key' : ''"
+                  [value]="cfgApiKey()" (input)="cfgApiKey.set($any($event.target).value); resetCatalog()"
+                  [disabled]="cfgBusy() || connection.managedExternally" />
+                <p class="field-hint muted">
+                  @if (cfgSavedKey()) {
+                    Leave this field blank to keep the saved key for this connection.
+                    @if (!connection.managedExternally) {
+                      <button type="button" class="link-btn" (click)="clearApiKey()" [disabled]="cfgBusy()">Remove saved key</button>
+                    }
+                  } @else if (selected.keyMode === 'azure') {
+                    Leave blank to use the Azure identity available to the API.
+                  } @else if (selected.keyMode === 'optional') {
+                    Enter a key only if your server or provider requires one.
+                  } @else {
+                    Create a key in your provider account. The browser cannot retrieve it after saving.
+                  }
+                </p>
+              </div>
+
+              <div class="form-actions">
+                <button type="button" class="ghost-btn" (click)="discoverModels()" [disabled]="cfgBusy()">
+                  {{ cfgDiscovering() ? 'Listing models…' : 'List models' }}
+                </button>
+              </div>
+              @if (cfgCatalog(); as catalog) {
+                <p class="field-hint muted" role="status">
+                  @if (catalog.models.length) {
+                    {{ catalog.models.length }} {{ catalog.models.length === 1 ? 'model' : 'models' }} returned by the endpoint.
+                    @if (catalog.truncated) { The list reached its display limit. }
+                  } @else {
+                    This endpoint returned no models. Check the server or enter a model ID manually.
+                  }
+                </p>
+                @if (catalog.models.length) {
+                  <div class="settings-form-row">
+                    <div class="field">
+                      <label for="cfg-model-filter">Filter models</label>
+                      <input id="cfg-model-filter" type="search" autocomplete="off" [value]="cfgModelFilter()"
+                        (input)="cfgModelFilter.set($any($event.target).value)" [disabled]="cfgBusy()" />
+                    </div>
+                    <div class="field">
+                      <label for="cfg-model-choice">Available models</label>
+                      <select id="cfg-model-choice" (change)="selectModel($any($event.target).value)"
+                        [disabled]="cfgBusy() || connection.managedExternally || !cfgVisibleModels().length">
+                        <option value="">{{ cfgVisibleModels().length ? 'Choose a model' : 'No matching models' }}</option>
+                        @for (model of cfgVisibleModels(); track model.id) {
+                          <option [value]="model.id" [selected]="model.id === cfgDeployment()">
+                            {{ model.name && model.name !== model.id ? model.name + ' · ' + model.id : model.id }}
+                          </option>
+                        }
+                      </select>
+                    </div>
+                  </div>
+                }
+              }
+
+              <div class="field">
+                <label for="cfg-deployment">{{ selected.id === 'azure-openai' ? 'Deployment name' : 'Model ID' }}</label>
+                <input id="cfg-deployment" type="text" maxlength="256" autocomplete="off" spellcheck="false"
+                  [value]="cfgDeployment()" (input)="cfgDeployment.set($any($event.target).value)"
+                  [disabled]="cfgBusy() || connection.managedExternally" />
+                <p class="field-hint muted">
+                  Select a listed model or enter its exact ID. Test the connection to verify text chat support.
+                  @if (selected.id === 'azure-openai') { Use the deployment name if it differs from the catalog ID. }
+                </p>
+              </div>
+
+              <div class="settings-form-row">
+                @if (selected.supportsTemperature) {
+                  <div class="field">
+                    <label for="cfg-temp">Default answer style <span class="hint">{{ cfgTemperature().toFixed(1) }}</span></label>
+                    <input id="cfg-temp" class="range" type="range" min="0" max="1" step="0.1"
+                      [value]="cfgTemperature()" (input)="setCfgTemperature($any($event.target).value)"
+                      [disabled]="cfgBusy() || connection.managedExternally" />
+                  </div>
+                }
+                <div class="field">
+                  <label for="cfg-tokens">Default response limit (tokens)</label>
+                  <input id="cfg-tokens" type="number" min="128" max="4000" step="1"
+                    [value]="cfgMaxTokens()" (input)="setCfgMaxTokens($any($event.target).value)"
+                    [disabled]="cfgBusy() || connection.managedExternally" />
+                </div>
+              </div>
+            }
+          }
+
+          <div class="form-actions">
+            <button type="submit" class="primary-btn" [disabled]="cfgBusy() || connection.managedExternally">
+              {{ cfgSaving() ? 'Saving…' : 'Save connection' }}
+            </button>
+            @if (cfgProvider() !== 'none') {
+              <button type="button" class="ghost-btn" (click)="testConfig()" [disabled]="cfgBusy()">
+                {{ cfgTesting() ? 'Testing…' : 'Test connection' }}
+              </button>
+            }
+            @if (cfgSaved()) {
+              <span class="restart-note" role="status"><i class="pi pi-check" aria-hidden="true"></i> Connection saved and applied.</span>
+            }
+          </div>
+          @if (cfgTest(); as result) {
+            <p class="banner" [class.banner-success]="result.connected" [class.banner-error]="!result.connected" role="status">
+              {{ result.connected ? 'Connection verified.' : 'Connection failed.' }} {{ result.message }}
+            </p>
+          }
+        </form>
+      } @else {
+        <button type="button" class="ghost-btn" (click)="loadConfig()">Retry loading settings</button>
+      }
+    </section>
+  }
+</div>

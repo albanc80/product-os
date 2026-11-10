@@ -1,0 +1,38 @@
+:host {
+  display: block;
+}
+
+.grid-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+
+  .pi-search {
+    position: absolute;
+    left: 0.7rem;
+    color: var(--p-text-muted-color);
+    pointer-events: none;
+  }
+
+  input {
+    flex: 1;
+    max-width: 26rem;
+    padding: 0.5rem 0.75rem 0.5rem 2.1rem;
+    border: 1px solid var(--p-content-border-color);
+    border-radius: var(--p-border-radius-md);
+    background: var(--p-content-background);
+    color: var(--p-text-color);
+    font: inherit;
+
+    &:focus-visible {
+      outline: 2px solid var(--p-primary-color);
+      outline-offset: 1px;
+    }
+  }
+}
+
+.gap-cell {
+  background: color-mix(in srgb, var(--p-yellow-400, #facc15) 16%, transparent);
+}

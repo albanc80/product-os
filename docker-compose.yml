@@ -1,0 +1,61 @@
+# Single-user installation. Copy .env.example to .env before starting.
+name: productos-local
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: productos
+      POSTGRES_USER: productos
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-productos}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: src/ProductOs.Api/Dockerfile
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Local
+      ConnectionStrings__ProductOs: "Host=db;Database=productos;Username=productos;Password=${POSTGRES_PASSWORD:-productos}"
+      Database__AutoMigrate: "true"
+      Database__Seed: "${PRODUCT_OS_SEED_DEMO:-false}"
+      Auth__EnableDevScheme: "${AUTH_ENABLE_DEV_SCHEME:-false}"
+      LocalSettings__Directory: /app/local-settings
+      OTEL_EXPORTER_OTLP_ENDPOINT: "${OTEL_EXPORTER_OTLP_ENDPOINT:-}"
+    volumes:
+      - local-settings:/app/local-settings
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+      start_period: 30s
+
+  web:
+    build: ./web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8088}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+
+volumes:
+  pgdata:
+  local-settings:

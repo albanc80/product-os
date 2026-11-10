@@ -1,0 +1,21 @@
+# Build context is the solution root (API image). Keep the context lean.
+**/bin
+**/obj
+**/.vs
+web/node_modules
+web/dist
+web/.angular
+tests
+.git
+.gitignore
+**/*.user
+docker-compose.yml
+.env
+.env.*
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.pfx
+**/*.p12
+README*.md

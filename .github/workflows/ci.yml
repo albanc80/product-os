@@ -1,0 +1,48 @@
+name: Verify Product OS
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Backend tests
+        run: |
+          dotnet test tests/ProductOs.UnitTests -c Release
+          dotnet test tests/ProductOs.IntegrationTests -c Release
+      - name: Browser client tests and audit
+        working-directory: web
+        run: |
+          npm ci
+          npm run test:ci
+          npm audit --omit=dev
+      - name: Build and exercise the Docker installation
+        env:
+          PRODUCT_OS_SEED_DEMO: "true"
+        run: |
+          docker compose --env-file .env.example up --build --detach --wait
+          base=http://127.0.0.1:8088
+          curl --fail --silent --show-error "$base/health"
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' "$base/api/registers")
+          test "$status" = 401
+          curl --fail --silent --show-error \
+            -H 'X-Dev-User: ci@example.com' -H 'X-Dev-Roles: Viewer' \
+            "$base/api/registers/components" | jq -e '.items | any(.name == "Customer Portal")'
+      - name: Stop test containers
+        if: always()
+        run: docker compose --env-file .env.example down --volumes

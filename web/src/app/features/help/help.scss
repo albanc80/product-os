@@ -1,0 +1,62 @@
+:host {
+  display: block;
+  max-width: 66rem;
+}
+
+.help-contents {
+  margin-bottom: 1rem;
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 0.25rem 1rem;
+    padding-left: 1.25rem;
+    margin-bottom: 0;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+}
+
+.help-sections section {
+  scroll-margin-top: calc(var(--topbar-h, 3.5rem) + 1rem);
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: var(--pf-heading);
+}
+
+h3 {
+  margin: 1.5rem 0 0.5rem;
+}
+
+p,
+ol,
+dl {
+  max-width: var(--pf-reading-max);
+}
+
+ol {
+  padding-left: 1.5rem;
+}
+
+li + li,
+dt:not(:first-child) {
+  margin-top: 0.5rem;
+}
+
+dt {
+  font-weight: 650;
+}
+
+dd {
+  margin: 0 0 0.75rem;
+}
+
+code {
+  overflow-wrap: anywhere;
+}

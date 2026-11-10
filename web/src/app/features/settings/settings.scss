@@ -1,0 +1,272 @@
+:host {
+  display: block;
+}
+
+.settings-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.saved-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--p-green-600, #16a34a);
+  background: color-mix(in srgb, var(--p-green-500, #22c55e) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--p-green-500, #22c55e) 30%, transparent);
+  opacity: 0;
+  transform: translateY(-2px);
+  transition: opacity 0.2s var(--app-ease), transform 0.2s var(--app-ease);
+  pointer-events: none;
+
+  &.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .pi {
+    font-size: 0.75rem;
+  }
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.25rem;
+  align-items: start;
+  margin-top: 1.25rem;
+}
+
+.settings-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.settings-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+
+  h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.2;
+  }
+
+  .muted {
+    margin: 0.15rem 0 0;
+    font-size: 0.85rem;
+  }
+}
+
+.settings-icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: var(--p-border-radius-md);
+  color: var(--p-primary-color);
+  background: color-mix(in srgb, var(--p-primary-color) 12%, transparent);
+
+  .pi {
+    font-size: 1.1rem;
+  }
+}
+
+.field-hint {
+  margin: 0.35rem 0 0;
+  font-size: 0.8rem;
+}
+
+.field-legend {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+.field.is-disabled {
+  opacity: 0.6;
+}
+
+/* Range slider — component-scoped selectors beat the global `.field input` rule. */
+.range {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 0.4rem;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--p-primary-color) 30%, var(--app-subtle-bg, var(--p-content-background)));
+  cursor: pointer;
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+
+  &::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 1.15rem;
+    height: 1.15rem;
+    border-radius: 50%;
+    background: var(--p-primary-color);
+    border: 2px solid var(--p-content-background);
+    box-shadow: var(--app-shadow-sm);
+    transition: transform 0.15s var(--app-ease);
+  }
+
+  &::-moz-range-thumb {
+    width: 1.15rem;
+    height: 1.15rem;
+    border-radius: 50%;
+    background: var(--p-primary-color);
+    border: 2px solid var(--p-content-background);
+    box-shadow: var(--app-shadow-sm);
+  }
+
+  &:hover:not(:disabled)::-webkit-slider-thumb {
+    transform: scale(1.08);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--app-ring);
+  }
+}
+
+.range-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.4rem;
+  font-size: 0.75rem;
+  color: var(--p-text-muted-color);
+}
+
+/* Segmented theme control. */
+.segmented {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-border-radius-md);
+  background: var(--app-subtle-bg, var(--p-content-background));
+}
+
+.segmented-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid transparent;
+  border-radius: calc(var(--p-border-radius-md) - 2px);
+  background: transparent;
+  color: var(--p-text-muted-color);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s var(--app-ease), color 0.15s var(--app-ease),
+    box-shadow 0.15s var(--app-ease);
+
+  .pi {
+    font-size: 0.9rem;
+  }
+
+  &:hover:not(.active) {
+    color: var(--p-text-color);
+  }
+
+  &.active {
+    background: var(--p-content-background);
+    color: var(--p-primary-color);
+    box-shadow: var(--app-shadow-xs);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--app-ring);
+  }
+}
+
+.field-bool label .hint {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.8rem;
+}
+
+/* Assistant connection — spans the full grid so its two-up row has room. */
+.settings-panel-wide {
+  grid-column: 1 / -1;
+}
+
+.settings-form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem 1.25rem;
+  align-items: start;
+}
+
+/* Inline text button (e.g. "remove it") that reads as part of a hint sentence. */
+.link-btn {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--p-primary-color);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+
+  &:hover:not(:disabled) {
+    text-decoration-thickness: 2px;
+  }
+
+  &:disabled {
+    color: var(--p-text-muted-color);
+    cursor: not-allowed;
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-radius: 2px;
+    box-shadow: var(--app-ring);
+  }
+}
+
+.restart-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--p-green-600, #16a34a);
+
+  .pi {
+    font-size: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .saved-pill,
+  .range::-webkit-slider-thumb,
+  .segmented-btn {
+    transition: none;
+  }
+
+  .range:hover:not(:disabled)::-webkit-slider-thumb {
+    transform: none;
+  }
+}

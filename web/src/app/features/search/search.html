@@ -1,0 +1,51 @@
+<header class="page-head">
+  <div>
+    <h1>Search</h1>
+    <p class="page-sub">One box across every register.</p>
+  </div>
+</header>
+
+<form class="grid-search" (submit)="submit(); $event.preventDefault()" role="search">
+  <label class="sr-only" for="search-term">Search term</label>
+  <input
+    id="search-term"
+    type="search"
+    placeholder="Search components, ADRs, decisions, people…"
+    [value]="term()"
+    (input)="term.set($any($event.target).value)"
+    autocomplete="off"
+  />
+  <button type="submit" class="primary-btn">Search</button>
+</form>
+
+@if (error(); as err) {
+  <p class="banner banner-error" role="alert">{{ err }}</p>
+}
+
+@if (loading()) {
+  <p class="muted">Searching…</p>
+} @else if (term().length >= 2 && !grouped().length) {
+  <div class="app-empty">
+    <i class="pi pi-search" aria-hidden="true"></i>
+    <span>No matches for “{{ term() }}”.</span>
+  </div>
+} @else if (grouped().length) {
+  <p class="muted">{{ hits().length }} result{{ hits().length === 1 ? '' : 's' }} across {{ grouped().length }} register{{ grouped().length === 1 ? '' : 's' }}.</p>
+  @for (group of grouped(); track group.slug) {
+    <section class="result-group">
+      <h2>{{ group.name }}</h2>
+      <ul class="result-list">
+        @for (hit of group.hits; track hit.entityId) {
+          <li>
+            <a [routerLink]="['/r', hit.registerSlug, hit.entityId]">{{ hit.title }}</a>
+            @if (hit.snippet) {
+              <span class="snippet">{{ hit.snippet }}</span>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+  }
+} @else {
+  <p class="muted">Type at least two characters to search.</p>
+}

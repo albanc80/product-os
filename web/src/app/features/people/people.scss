@@ -1,0 +1,115 @@
+:host {
+  display: block;
+}
+
+.roster-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.roster-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.roster-note {
+  margin: 0 0 1.25rem;
+  font-size: 0.9rem;
+}
+
+/* Create / edit form ------------------------------------------------------ */
+.roster-form-panel {
+  margin-bottom: 1.5rem;
+
+  h2 {
+    margin: 0 0 1rem;
+    font-size: 1.05rem;
+  }
+}
+
+.roster-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.roster-active {
+  margin-top: 0.25rem;
+}
+
+.roster-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+/* Roster list ------------------------------------------------------------- */
+.roster {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.roster-row {
+  padding: 1rem 1.25rem;
+
+  &.is-inactive {
+    opacity: 0.72;
+  }
+}
+
+.roster-row-main {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.roster-row-body {
+  min-width: 0;
+  flex: 1 1 20rem;
+}
+
+.roster-row-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: baseline;
+
+  h2 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+}
+
+.roster-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
+}
+
+.roster-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+/* Inactive status chip: a neutral, non-alarming counterpart to the plain chip. */
+.status-chip.is-inactive {
+  color: var(--p-text-muted-color);
+  background: color-mix(in srgb, var(--p-text-muted-color) 12%, transparent);
+  border-color: color-mix(in srgb, var(--p-text-muted-color) 24%, transparent);
+}

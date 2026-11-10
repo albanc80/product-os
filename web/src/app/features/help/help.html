@@ -1,0 +1,141 @@
+<header class="page-head">
+  <div>
+    <h1>Product OS user guide</h1>
+    <p class="page-sub">Set up your first project, connect its records, and review what needs attention.</p>
+  </div>
+  <a class="ghost-btn" routerLink="/workspaces">Open workspaces</a>
+</header>
+
+<nav class="panel help-contents" aria-label="On this page">
+  <h2>On this page</h2>
+  <ul>
+    <li><a routerLink="/help" fragment="first-project">Start a project</a></li>
+    <li><a routerLink="/help" fragment="registers">Use the registers</a></li>
+    <li><a routerLink="/help" fragment="review">Run a project review</a></li>
+    <li><a routerLink="/help" fragment="import">Import a workbook</a></li>
+    <li><a routerLink="/help" fragment="insights">Use Insights</a></li>
+    <li><a routerLink="/help" fragment="ai-connections">Connect a model</a></li>
+    <li><a routerLink="/help" fragment="settings-and-data">Settings and data</a></li>
+    <li><a routerLink="/help" fragment="troubleshooting">Troubleshooting</a></li>
+  </ul>
+</nav>
+
+<div class="stack help-sections">
+  <section class="panel" id="first-project" aria-labelledby="help-first">
+    <h2 id="help-first">Start your first project</h2>
+    <ol>
+      <li>Open <a routerLink="/workspaces">Workspaces</a>. Rename <strong>My First Project</strong> or create a workspace for a project or program. Give it a short key and a description that states its scope.</li>
+      <li>Select the workspace in the top bar before creating project records or importing a workbook. Use <strong>All workspaces</strong> to review the portfolio.</li>
+      <li>Add an accountable owner in <a routerLink="/people">People</a>. The people directory is shared across workspaces.</li>
+      <li>Create an <a routerLink="/okrs">objective</a> and a measurable key result with a baseline and target. Add a <a routerLink="/r/roadmap-items">roadmap item</a> linked to that objective.</li>
+      <li>Capture one decision and one ownership assignment. Open the <a routerLink="/dashboard">Dashboard</a> to see the project’s summary and links to its records.</li>
+    </ol>
+  </section>
+
+  <section class="panel" id="registers" aria-labelledby="help-registers">
+    <h2 id="help-registers">Use the registers</h2>
+    <dl>
+      <dt>Strategic foundation</dt>
+      <dd>Set principles and OKRs. Use an objective for the outcome and a key result for how you will measure it.</dd>
+      <dt>Discovery</dt>
+      <dd>Track opportunities, discovery backlog items, prototypes, and reference customers. Record the evidence behind the work you choose.</dd>
+      <dt>Delivery and alignment</dt>
+      <dd>Use the roadmap for planned outcomes, commitments for promises and owners, and the definition of done for acceptance criteria.</dd>
+      <dt>Cadence and governance</dt>
+      <dd>Track decisions, architectural decision records (ADRs), components, ownership, authoritative data sources, supporting documents, and lessons learned.</dd>
+    </dl>
+    <p>Use a register’s list to find a record and open its details to edit fields, review related records, or inspect its history. Use <a routerLink="/search">Search</a> to find a term across registers.</p>
+  </section>
+
+  <section class="panel" id="review" aria-labelledby="help-review">
+    <h2 id="help-review">Run a project review</h2>
+    <ol>
+      <li>Start at the Dashboard and check the workspace name, objectives, and open gaps.</li>
+      <li>In <a routerLink="/gaps">Gaps &amp; Ownership</a>, open a missing required field or a marker such as <code>[assign]</code>. Resolve it in the underlying record when you have the information.</li>
+      <li>Review key results and roadmap items together. Capture changes to scope, dates, or ownership in the corresponding registers.</li>
+      <li>Open <a routerLink="/assistant">Insights</a> and run the consistency check for issues such as a roadmap item without a linked objective or a component without an owner.</li>
+    </ol>
+  </section>
+
+  <section class="panel" id="import" aria-labelledby="help-import">
+    <h2 id="help-import">Import a workbook</h2>
+    <p>The example workbook at <code>src/ProductOs.Api/seed/Example Project.xlsx</code> shows the supported sheets and column names. Its example records are synthetic. Copy it and use the sheet and column names when preparing your own file.</p>
+    <ol>
+      <li>Switch to the Admin role and select the destination workspace.</li>
+      <li>Open <a routerLink="/import">Import</a> and choose your <code>.xlsx</code> file.</li>
+      <li>Review the inserted and updated counts, skipped rows, warnings, and unresolved owners. Spot-check the records in the destination workspace.</li>
+    </ol>
+    <p>Import updates matching records and adds new ones. A record omitted from a later workbook stays in Product OS.</p>
+  </section>
+
+  <section class="panel" id="insights" aria-labelledby="help-insights">
+    <h2 id="help-insights">Use Insights</h2>
+    <p>The consistency check runs against your records without a model. <strong>Ask the Product OS</strong> uses the active provider and the records available in your selected workspace.</p>
+    <p>Ask a question you can verify, such as “Which decisions support this roadmap item?” Review the cited records before acting on the answer. Citations identify the context supplied to the model. Product decisions and edits remain yours.</p>
+    <p>Use the AI toggle in <a routerLink="/settings">Settings</a> to turn off Ask in this browser, or choose <strong>Disabled</strong> in Assistant connection to switch off the server connection.</p>
+  </section>
+
+  <section class="panel" id="ai-connections" aria-labelledby="help-connect">
+    <h2 id="help-connect">Connect a model</h2>
+    <ol>
+      <li>As Admin, open <a routerLink="/settings" fragment="assistant-connection">Settings → Assistant connection</a> and choose a provider.</li>
+      <li>Enter the API key when required. Choose <strong>List models</strong>, filter the returned catalog if needed, and select a model. You can also enter its exact ID manually. For Azure, use your deployment name if it differs from the catalog ID.</li>
+      <li>Choose <strong>Test connection</strong>. The test sends a sample prompt and can consume provider quota. Product records stay out of the test.</li>
+      <li>Choose <strong>Save connection</strong> to activate the provider, then open Insights to ask your first question.</li>
+    </ol>
+    <p>Listing models reads the provider’s catalog without sending a prompt or saving your draft. A catalog may include models for embeddings or other tasks. Use <strong>Test connection</strong> to confirm that the selected model can answer in text.</p>
+
+    <h3>Local model servers</h3>
+    <dl>
+      <dt>Ollama</dt>
+      <dd>Start Ollama, pull a chat model, and copy its full name and tag from <code>ollama list</code>. Use the Ollama preset. Its default under Docker is <code>http://host.docker.internal:11434/v1</code>. A standard local Ollama server accepts requests without a key.</dd>
+      <dt>LM Studio</dt>
+      <dd>Download a chat model, load it, and start the local server in the Developer tab. Copy the model’s API identifier. The Docker default is <code>http://host.docker.internal:1234/v1</code>. If you enabled server authentication, enter its token as the API key.</dd>
+    </dl>
+    <p>When running the API directly on your computer, use <code>localhost</code>. Under Docker Desktop, the presets use <code>host.docker.internal</code> to reach the host. On Docker Engine for Linux, add an <code>extra_hosts</code> entry of <code>host.docker.internal:host-gateway</code> to the API service if the name is unavailable. Ensure the model server listens on an interface reachable from Docker and restrict access to your trusted machine or network.</p>
+
+    <h3>Hosted models and gateways</h3>
+    <dl>
+      <dt>OpenAI, Anthropic, and DeepSeek</dt>
+      <dd>Use the named preset, a key issued by that provider, and a chat model ID your account can access. OpenAI uses Chat Completions. Anthropic uses the native Messages API.</dd>
+      <dt>OpenRouter</dt>
+      <dd>Use an OpenRouter key and copy the full model ID, including the organization prefix, from its model catalog. Check your account’s routing and data settings for the providers it can use.</dd>
+      <dt>Azure OpenAI / AI Foundry</dt>
+      <dd>Use the Azure resource URL and deployment name. Supply an Azure API key or leave it blank when the API process has an authorized Azure identity.</dd>
+      <dt>Custom OpenAI-compatible</dt>
+      <dd>Use the provider’s public HTTPS API base URL, exact model ID, and key if required. Enter the base URL up to its version or API prefix. Product OS appends <code>/chat/completions</code>. Custom endpoints must resolve to public addresses.</dd>
+    </dl>
+
+    <p class="banner banner-info">Questions and selected record excerpts go to the configured endpoint. Use an approved provider for the data in your workspace. Saved keys are kept in plaintext in the private local settings file. Switching providers or endpoint URLs requires its own credentials.</p>
+  </section>
+
+  <section class="panel" id="settings-and-data" aria-labelledby="help-settings">
+    <h2 id="help-settings">Settings and data</h2>
+    <dl>
+      <dt>Profile and roles</dt>
+      <dd>Set your display name for record history. Viewer can read, Contributor can create and edit, and Editor can also delete register records. Admin can import and configure the model. On a phone, change your role in Settings → Profile.</dd>
+      <dt>Appearance and answers</dt>
+      <dd>Choose light, dark, or system appearance. Adjust response length and answer style in Settings. Some providers control their own answer style.</dd>
+      <dt>Deletion and recovery</dt>
+      <dd>Workspace owners and Admins can delete and restore workspaces. Deleted workspaces can be restored within 30 days. Permanent deletion removes the workspace and its scoped records.</dd>
+      <dt>Local storage</dt>
+      <dd>Docker volumes hold the PostgreSQL database and assistant settings. <code>docker compose down</code> stops the app while retaining those volumes. Back up the database before removing volumes or moving your installation.</dd>
+    </dl>
+  </section>
+
+  <section class="panel" id="troubleshooting" aria-labelledby="help-troubleshooting">
+    <h2 id="help-troubleshooting">Troubleshooting</h2>
+    <dl>
+      <dt>The dashboard cannot load</dt>
+      <dd>Confirm Docker is running and use <code>docker compose ps</code> from the project folder to check service health. Then retry the dashboard.</dd>
+      <dt>Records are missing</dt>
+      <dd>Check the selected workspace and active filters. After import, review the reconciliation report for skipped rows or unrecognized sheets.</dd>
+      <dt>The local model server is unreachable</dt>
+      <dd>Check that the server is running, the port matches, and Docker can reach the host. In a container, <code>localhost</code> refers to the container itself.</dd>
+      <dt>The provider denies access or cannot find the model</dt>
+      <dd>Recheck the key, billing, model access, and exact model ID. For a custom provider, confirm its API implements Chat Completions and accepts the base URL without a redirect.</dd>
+      <dt>The model times out or returns no visible text</dt>
+      <dd>Try a smaller local model, start the model server before testing, or increase the response limit for an Insights answer. Verify the model supports text chat.</dd>
+    </dl>
+  </section>
+</div>

@@ -1,0 +1,62 @@
+// Product OS uses the Cobalt and lilac palette for Precision Futurism.
+:root {
+  color-scheme: light;
+  --pf-canvas: #f1f4fb;
+  --pf-surface: #fff;
+  --pf-elevated: #e6ecf8;
+  --pf-text: #18243d;
+  --pf-muted: #414f68;
+  --pf-border: #d3ddef;
+  --pf-control-border: #64738d;
+  --pf-action: #214cc2;
+  --pf-on-action: #fff;
+  --pf-action-hover: #1c3fa5;
+  --pf-action-pressed: #183586;
+  --pf-secondary: #7043a3;
+  --pf-selection: #e2eafe;
+  --pf-backdrop-image: url("./assets/program-operations-daylight.webp");
+  --pf-backdrop-opacity: 0.11;
+  --pf-panel-surface: color-mix(in srgb, var(--pf-surface) 88%, transparent);
+  --pf-shell-surface: color-mix(in srgb, var(--pf-surface) 94%, transparent);
+  --pf-metric-color: var(--pf-action);
+  --pf-focus: var(--pf-action);
+  --pf-font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --pf-radius-control: 10px;
+  --pf-radius-panel: 16px;
+  --pf-title: 1.75rem;
+  --pf-heading: 1.25rem;
+  --pf-label: 0.875rem;
+  --pf-reading-max: 68ch;
+  --pf-content-max: 90rem;
+  --pf-feedback: 120ms;
+  --pf-transition: 200ms;
+}
+
+.app-dark {
+  color-scheme: dark;
+  --pf-canvas: #0d1224;
+  --pf-surface: #161e34;
+  --pf-elevated: #222d48;
+  --pf-text: #edf1ff;
+  --pf-muted: #abb9d4;
+  --pf-border: #303e5e;
+  --pf-control-border: #788cb5;
+  --pf-action: #8daaff;
+  --pf-on-action: #10182c;
+  --pf-action-hover: #a7bdff;
+  --pf-action-pressed: #bcceff;
+  --pf-secondary: #d1a9f2;
+  --pf-selection: #283a68;
+  --pf-backdrop-image: url("./assets/program-operations.webp");
+  --pf-backdrop-opacity: 0.06;
+  --pf-panel-surface: color-mix(in srgb, var(--pf-surface) 65%, transparent);
+  --pf-shell-surface: color-mix(in srgb, var(--pf-surface) 80%, transparent);
+  --pf-metric-color: var(--pf-text);
+}
+
+@media print, (forced-colors: active) {
+  :root, .app-dark {
+    --pf-panel-surface: var(--pf-surface);
+    --pf-shell-surface: var(--pf-surface);
+  }
+}

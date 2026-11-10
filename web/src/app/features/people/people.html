@@ -1,0 +1,215 @@
+<header class="page-head roster-head">
+  <div>
+    <h1>People</h1>
+    <p class="page-sub">{{ activeCount() }} active of {{ people().length }} in the roster.</p>
+  </div>
+  <div class="roster-head-actions">
+    <span class="saved-pill" role="status" aria-live="polite" [class.is-visible]="savedNote()">
+      <i class="pi pi-check" aria-hidden="true"></i> Saved
+    </span>
+    @if (isAdmin()) {
+      <button type="button" class="primary-btn" (click)="openCreate()" [disabled]="creating()">
+        <i class="pi pi-plus" aria-hidden="true"></i> Add person
+      </button>
+    }
+  </div>
+</header>
+
+@if (error(); as err) {
+  <p class="banner banner-error" role="alert">{{ err }}</p>
+}
+
+@if (!isAdmin()) {
+  <p class="muted roster-note">The roster backs owner pickers across the app. Editing people requires an Admin role.</p>
+}
+
+<!-- ============ CREATE ============ -->
+@if (creating()) {
+  <section class="panel roster-form-panel" aria-label="Add person">
+    <h2>Add person</h2>
+    <form (submit)="submitCreate($event)">
+      <div class="roster-form-grid">
+        <div class="field">
+          <label for="new-name">Name <span class="req" aria-hidden="true">*</span></label>
+          <input
+            id="new-name"
+            type="text"
+            required
+            maxlength="200"
+            placeholder="e.g. Jane Doe"
+            [value]="createForm().displayName"
+            (input)="patchCreate('displayName', $any($event.target).value)" />
+        </div>
+        <div class="field">
+          <label for="new-email">Email <span class="hint">optional</span></label>
+          <input
+            id="new-email"
+            type="email"
+            maxlength="256"
+            placeholder="name@example.com"
+            [value]="createForm().email"
+            (input)="patchCreate('email', $any($event.target).value)" />
+        </div>
+        <div class="field">
+          <label for="new-title">Title <span class="hint">optional</span></label>
+          <input
+            id="new-title"
+            type="text"
+            maxlength="200"
+            placeholder="e.g. Principal Engineer"
+            [value]="createForm().title"
+            (input)="patchCreate('title', $any($event.target).value)" />
+        </div>
+        <div class="field">
+          <label for="new-manager">Manager <span class="hint">optional</span></label>
+          <select
+            id="new-manager"
+            [value]="createForm().managerId"
+            (change)="patchCreate('managerId', $any($event.target).value)">
+            <option value="">— None —</option>
+            @for (p of people(); track p.id) {
+              <option [value]="p.id">{{ p.displayName }}</option>
+            }
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="new-area">Suggested area <span class="hint">optional</span></label>
+        <input
+          id="new-area"
+          type="text"
+          maxlength="400"
+          placeholder="Where might this person take ownership?"
+          [value]="createForm().suggestedArea"
+          (input)="patchCreate('suggestedArea', $any($event.target).value)" />
+      </div>
+      <div class="roster-form-actions">
+        <button type="button" class="ghost-btn" (click)="cancelCreate()">Cancel</button>
+        <button type="submit" class="primary-btn" [disabled]="saving() || !createForm().displayName.trim()">
+          {{ saving() ? 'Adding…' : 'Add person' }}
+        </button>
+      </div>
+    </form>
+  </section>
+}
+
+@if (loading()) {
+  <p class="muted">Loading roster…</p>
+} @else if (!people().length) {
+  <div class="app-empty">
+    <i class="pi pi-users" aria-hidden="true"></i>
+    <span>No people in the roster yet — import the workbook or add someone.</span>
+  </div>
+} @else {
+  <ul class="roster" role="list">
+    @for (person of people(); track person.id) {
+      <li class="panel roster-row" [class.is-inactive]="!person.isActive">
+        @if (editingId() === person.id) {
+          <!-- Inline edit -->
+          <form class="roster-edit" (submit)="submitEdit($event, person)">
+            <div class="roster-form-grid">
+              <div class="field">
+                <label [attr.for]="'edit-name-' + person.id">Name <span class="req" aria-hidden="true">*</span></label>
+                <input
+                  [id]="'edit-name-' + person.id"
+                  type="text"
+                  required
+                  maxlength="200"
+                  [value]="editForm().displayName"
+                  (input)="patchEdit('displayName', $any($event.target).value)" />
+              </div>
+              <div class="field">
+                <label [attr.for]="'edit-email-' + person.id">Email</label>
+                <input
+                  [id]="'edit-email-' + person.id"
+                  type="email"
+                  maxlength="256"
+                  [value]="editForm().email"
+                  (input)="patchEdit('email', $any($event.target).value)" />
+              </div>
+              <div class="field">
+                <label [attr.for]="'edit-title-' + person.id">Title</label>
+                <input
+                  [id]="'edit-title-' + person.id"
+                  type="text"
+                  maxlength="200"
+                  [value]="editForm().title"
+                  (input)="patchEdit('title', $any($event.target).value)" />
+              </div>
+              <div class="field">
+                <label [attr.for]="'edit-manager-' + person.id">Manager</label>
+                <select
+                  [id]="'edit-manager-' + person.id"
+                  [value]="editForm().managerId"
+                  (change)="patchEdit('managerId', $any($event.target).value)">
+                  <option value="">— None —</option>
+                  @for (p of managerOptions(); track p.id) {
+                    <option [value]="p.id">{{ p.displayName }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label [attr.for]="'edit-area-' + person.id">Suggested area</label>
+              <input
+                [id]="'edit-area-' + person.id"
+                type="text"
+                maxlength="400"
+                [value]="editForm().suggestedArea"
+                (input)="patchEdit('suggestedArea', $any($event.target).value)" />
+            </div>
+            <label class="field field-bool roster-active">
+              <input
+                type="checkbox"
+                [checked]="editForm().isActive"
+                (change)="patchEdit('isActive', $any($event.target).checked)" />
+              <span>Active — appears in owner and manager pickers</span>
+            </label>
+            <div class="roster-form-actions">
+              <button type="button" class="ghost-btn" (click)="cancelEdit()">Cancel</button>
+              <button type="submit" class="primary-btn" [disabled]="saving() || !editForm().displayName.trim()">
+                {{ saving() ? 'Saving…' : 'Save changes' }}
+              </button>
+            </div>
+          </form>
+        } @else {
+          <div class="roster-row-main">
+            <div class="roster-row-body">
+              <div class="roster-row-title">
+                <h2>{{ person.displayName }}</h2>
+                @if (person.title) { <span class="chip">{{ person.title }}</span> }
+                <span class="chip status-chip" [class.is-inactive]="!person.isActive">
+                  {{ person.isActive ? 'Active' : 'Inactive' }}
+                </span>
+              </div>
+              <p class="roster-meta muted">
+                @if (person.email) {
+                  <a class="link" [href]="'mailto:' + person.email">{{ person.email }}</a>
+                } @else {
+                  <span>No email</span>
+                }
+                @if (manager(person.managerId)) { <span>· Manager {{ manager(person.managerId) }}</span> }
+                @if (person.suggestedArea) { <span>· {{ person.suggestedArea }}</span> }
+              </p>
+            </div>
+            @if (isAdmin()) {
+              <div class="roster-row-actions">
+                <button type="button" class="ghost-btn" (click)="startEdit(person)" aria-label="Edit person">
+                  <i class="pi pi-pencil" aria-hidden="true"></i> Edit
+                </button>
+                <button
+                  type="button"
+                  class="ghost-btn ghost-btn-danger"
+                  (click)="remove(person)"
+                  [disabled]="busyId() === person.id"
+                  aria-label="Remove person">
+                  <i class="pi pi-trash" aria-hidden="true"></i> Remove
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </li>
+    }
+  </ul>
+}
